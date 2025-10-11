@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-bg { background-color: #f0f2ff; }
+        .main-text { color: #1a237e; }
+        .sidebar-bg { background-color: #2c3e50; }
+        .sidebar-item-active { background-color: #34495e; color: white; border-left: 4px solid #3498db; }
+        .sidebar-icon-color { fill: #ecf0f1; }
+        .map-container { height: 400px; }
+    </style>
+</head>
+<body class="flex bg-gray-100 min-h-screen">
+    <aside class="w-64 sidebar-bg text-gray-400 p-6 flex flex-col items-center">
+        <div class="flex items-center space-x-2 text-white text-2xl font-bold mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM6 10a4 4 0 118 0 4 4 0 01-8 0z" /></svg>
+            <span>Dashboard</span>
+        </div>
+        <nav class="w-full space-y-4">
+            <a href="{% url 'dashboard' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 sidebar-item-active">
+                <svg xmlns="http://www.w3.org/http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Dashboard</span>
+            </a>
+            <a href="{% url 'traffic' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Traffic</span>
+            </a>
+            <a href="{% url 'pollution' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Pollution</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 dashboard-bg p-8 flex flex-col space-y-8 overflow-y-auto">
+        <header class="flex items-center justify-between">
+            <h1 class="text-3xl font-bold main-text">Dashboard</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <input type="text" placeholder="Search" class="pl-4 pr-10 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                </div>
+                {% if user.is_authenticated %}
+                    <span class="text-gray-700 hidden md:block">Hello, {{ user.username }}!</span>
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Login</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Traffic Congestion Map</h3>
+                <div id="traffic-map" class="map-container rounded-lg"></div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Pollution Hotspots Map</h3>
+                <div id="pollution-map" class="map-container rounded-lg"></div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Most Polluted City</h3>
+                <p id="most-polluted-city" class="text-xl font-bold main-text">...</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Most Congested Area</h3>
+                <p id="most-congested-area" class="text-xl font-bold main-text">...</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Traffic Congestion Trend</h3>
+                <canvas id="traffic-chart"></canvas>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Pollution Trend (AQI)</h3>
+                <canvas id="pollution-chart"></canvas>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Current Speed</h3>
+                <p id="current-speed" class="text-4xl font-bold main-text">...</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Average AQI</h3>
+                <p id="avg-aqi" class="text-4xl font-bold main-text">...</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Jam Factor</h3>
+                <p id="jam-factor" class="text-4xl font-bold main-text">...</p>
+            </div>
+            
+            
+        </div>
+    </main>
+    
+    <script>
+        const TRAFFIC_API_URL = '{% url 'traffic-api-list' %}';
+        const POLLUTION_API_URL = '{% url 'pollution-api-list' %}';
+        
+        const COLORS = {
+            "Koramangala": "#3498db", "Marathahalli": "#e74c3c", "Whitefield": "#2ecc71", "Electronic City": "#f1c40f", "Indiranagar": "#9b59b6",
+            "Mumbai": "#3498db", "Bengaluru": "#e74c3c", "Thiruvananthapuram": "#2ecc71", "Chennai": "#f1c40f", "Hyderabad": "#9b59b6"
+        };
+        const LOCATIONS = {
+            "Mumbai, Maharashtra": [19.0760, 72.8777],
+            "Bengaluru, Karnataka": [12.9716, 77.5946],
+            "Thiruvananthapuram, Kerala": [8.5241, 76.9361],
+            "Chennai, Tamil Nadu": [13.0827, 80.2707],
+            "Hyderabad, Telangana": [17.3850, 78.4867],
+            "Koramangala": [12.9352, 77.6245],
+            "Marathahalli": [12.9564, 77.7018],
+            "Whitefield": [12.9698, 77.7500],
+            "Electronic City": [12.8484, 77.6740],
+            "Indiranagar": [12.9788, 77.6406]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const trafficMap = L.map('traffic-map').setView([12.9716, 77.5946], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(trafficMap);
+
+            const pollutionMap = L.map('pollution-map').setView([12.9716, 77.5946], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pollutionMap);
+            
+            async function fetchAndRenderDashboardData() {
+                try {
+                    const trafficResponse = await fetch(TRAFFIC_API_URL);
+                    const trafficData = await trafficResponse.json();
+                    
+                    const pollutionResponse = await fetch(POLLUTION_API_URL);
+                    const pollutionData = await pollutionResponse.json();
+
+                    // Process Traffic Data
+                    const latestTraffic = trafficData[0];
+                    if (latestTraffic) {
+                        document.getElementById('current-speed').textContent = `${latestTraffic.current_speed} km/h`;
+                        document.getElementById('jam-factor').textContent = latestTraffic.jam_factor;
+                    }
+                    
+                    let maxJamFactor = 0;
+                    let mostCongestedArea = 'N/A';
+                    trafficData.forEach(item => {
+                        const jamColor = getJamFactorColor(item.jam_factor);
+                        const coords = LOCATIONS[item.location_name];
+                        if (coords) {
+                            L.circleMarker(coords, {
+                                radius: 8, color: jamColor, fillColor: jamColor, fillOpacity: 0.8
+                            }).addTo(trafficMap).bindPopup(`<b>${item.location_name}</b><br>Congestion: ${item.congestion_level}<br>Jam Factor: ${item.jam_factor}`);
+                        }
+                        if (item.jam_factor > maxJamFactor) {
+                            maxJamFactor = item.jam_factor;
+                            mostCongestedArea = item.location_name;
+                        }
+                    });
+                    document.getElementById('most-congested-area').textContent = mostCongestedArea;
+
+                    const trafficDataByLocation = trafficData.reduce((acc, item) => {
+                        if (!acc[item.location_name]) {
+                            acc[item.location_name] = [];
+                        }
+                        acc[item.location_name].push(item);
+                        return acc;
+                    }, {});
+
+                    const trafficDatasets = Object.keys(trafficDataByLocation).map(location => {
+                        const locationData = trafficDataByLocation[location];
+                        return {
+                            label: location,
+                            data: locationData.map(item => item.jam_factor),
+                            borderColor: COLORS[location],
+                            fill: false
+                        };
+                    });
+                    new Chart(document.getElementById('traffic-chart'), {
+                        type: 'line',
+                        data: {
+                            labels: trafficDataByLocation[Object.keys(trafficDataByLocation)[0]].map(item => new Date(item.timestamp).toLocaleTimeString()),
+                            datasets: trafficDatasets
+                        }
+                    });
+
+                    // Process Pollution Data
+                    let totalAqi = 0;
+                    let maxAqi = 0;
+                    let mostPollutedCity = 'N/A';
+                    pollutionData.forEach(item => {
+                        const pollutionColor = getPollutionColor(item.value);
+                        const coords = LOCATIONS[item.location];
+                        if (coords) {
+                            L.circleMarker(coords, {
+                                radius: 8, color: pollutionColor, fillColor: pollutionColor, fillOpacity: 0.8
+                            }).addTo(pollutionMap).bindPopup(`<b>${item.location}</b><br>AQI: ${item.value}`);
+                        }
+                        totalAqi += item.value;
+                        if (item.value > maxAqi) {
+                            maxAqi = item.value;
+                            mostPollutedCity = item.city;
+                        }
+                    });
+                    const avgAqi = pollutionData.length > 0 ? (totalAqi / pollutionData.length).toFixed(1) : 'N/A';
+                    document.getElementById('avg-aqi').textContent = avgAqi;
+                    document.getElementById('most-polluted-city').textContent = mostPollutedCity;
+
+                    const pollutionDataByLocation = pollutionData.reduce((acc, item) => {
+                        if (!acc[item.location]) {
+                            acc[item.location] = [];
+                        }
+                        acc[item.location].push(item);
+                        return acc;
+                    }, {});
+
+                    const pollutionDatasets = Object.keys(pollutionDataByLocation).map(location => {
+                        const locationData = pollutionDataByLocation[location];
+                        return {
+                            label: location,
+                            data: locationData.map(item => item.value),
+                            backgroundColor: COLORS[location]
+                        };
+                    });
+                    new Chart(document.getElementById('pollution-chart'), {
+                        type: 'bar',
+                        data: {
+                            labels: pollutionDataByLocation[Object.keys(pollutionDataByLocation)[0]].map(item => new Date(item.timestamp).toLocaleTimeString()),
+                            datasets: pollutionDatasets
+                        },
+                        options: { scales: { y: { beginAtZero: true } } }
+                    });
+
+                } catch (error) { console.error('Error fetching dashboard data:', error); }
+            }
+            
+            function getJamFactorColor(jam) {
+                if (jam > 7) return '#e74c3c';
+                if (jam > 4) return '#f39c12';
+                return '#27ae60';
+            }
+            
+            function getPollutionColor(aqi) {
+                if (aqi > 70) return '#e74c3c';
+                if (aqi > 50) return '#f39c12';
+                return '#27ae60';
+            }
+            
+            fetchAndRenderDashboardData();
+        });
+    </script>
+</body>
+</html>

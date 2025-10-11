@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .blob-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%232233ff' fill-opacity='1' d='M0,224L48,224C96,224,192,224,288,192C384,160,480,96,576,90.7C672,85,768,139,864,165.3C960,192,1056,192,1152,176C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        body {
+            background-color: #f0f2f5;
+        }
+        
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #4834d4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .auth-form input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="relative w-full max-w-4xl bg-white rounded-xl shadow-lg overflow-hidden md:flex">
+
+        <div class="w-full md:w-1/2 p-10 flex flex-col justify-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 text-center">Login please</h2>
+            <p class="text-gray-500 mb-8 text-center">Enter your details to access your account</p>
+            <form method="post" class="space-y-6 auth-form">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    {{ form.as_p }}
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-300">
+                    LOG IN
+                </button>
+            </form>
+            
+        </div>
+        <div class="w-full md:w-1/2 p-10 flex flex-col items-center justify-center text-white text-center rounded-r-xl blob-bg bg-gradient-to-br from-blue-600 to-blue-900">
+            <h2 class="text-4xl font-bold mb-4">WELCOME!</h2>
+            <p class="mb-8 max-w-xs">Enter your details and start your journey with us</p>
+            <a href="{% url 'register' %}" class="bg-white text-blue-600 py-2.5 px-8 rounded-full font-semibold hover:bg-gray-100 transition-colors duration-300 border border-transparent hover:border-blue-600">
+                SIGN UP
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

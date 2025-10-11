@@ -1,0 +1,106 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homepage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <style>
+        body {
+            background-image: url('{% static 'images/traffic-pollution-bg.png' %}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: rgba(0, 0, 100, 0.7);
+            background-blend-mode: multiply;
+            filter: brightness(0.8);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .custom-bg {
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .main-text {
+            color: #1a237e;
+        }
+        .sub-text {
+            color: #3f51b5;
+        }
+    </style>
+</head>
+<body>
+    <div class="relative w-full max-w-6xl h-[700px] custom-bg rounded-[40px] shadow-2xl overflow-hidden flex flex-col">
+
+        <header class="p-8 flex items-center justify-between">
+    <div class="text-2xl font-bold main-text">URBAN INSIGHTS</div>
+    
+    <nav class="hidden md:flex items-center space-x-8 text-gray-700">
+        <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">HOME</a>
+        <a href="{% url 'dashboard' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">ABOUT US</a>
+        <a href="{% url 'traffic' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">CONTACT</a>
+        <a href="{% url 'pollution' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">FAQ</a>
+    </nav>
+    
+    <div class="flex items-center space-x-4">
+        <div class="header-auth-links flex items-center space-x-2">
+            {% if user.is_authenticated %}
+                <span class="text-gray-700 hidden md:block"><pre>Hello, {{ user.username }}!   </pre></span>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-gray-200 text-gray-700 py-1.5 px-4 rounded-full font-semibold hover:bg-gray-300 transition-colors duration-300">
+                        Logout
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="bg-blue-600 text-white py-1.5 px-4 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">Login</a>
+                <a href="{% url 'register' %}" class="bg-blue-600 text-white py-1.5 px-4 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+        <div class="relative flex-1 flex flex-col md:flex-row p-8 justify-center items-center gap-8">
+            
+            <div class="relative w-full md:w-7/12 bg-white bg-opacity-80 p-6 rounded-lg text-center flex flex-col justify-center items-center h-[550px]">
+                <h2 class="text-xl font-bold main-text mb-4">BANGALORE CITY MAP</h2>
+                <div id="map" class="w-full h-full"></div>
+            </div>
+
+            <div class="relative w-full md:w-5/12 bg-white bg-opacity-80 p-6 rounded-lg text-center md:text-left h-[550px] flex flex-col justify-center">
+                <h1 class="text-4xl lg:text-4xl font-extrabold main-text text-center">ENVIRO-TRAFFIC<br>DASHBOARD</h1>
+                <p class="mt-4 text-sm md:text-base sub-text max-w-sm mx-auto text-center">
+                    Your real-time dashboard for intelligent urban planning. Monitor traffic and pollution data for smarter, greener cities.
+                </p>
+                <a href="{% url 'dashboard' %}" class="mt-8 px-6 py-2 bg-blue-600 text-white text-center rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">
+                    VIEW DASHBOARD
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize the map once the DOM is ready
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const map = L.map('map').setView([12.9716, 77.5946], 12);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            L.circleMarker([12.9716, 77.5946], {
+                radius: 8,
+                color: '#1a73e8',
+                fillColor: '#4285f4',
+                fillOpacity: 0.8
+            }).addTo(map);
+        });
+    </script>
+</body>
+</html>

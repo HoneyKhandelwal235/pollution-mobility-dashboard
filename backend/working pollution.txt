@@ -1,0 +1,70 @@
+# data_fetcher.py
+import os
+import requests
+import time
+from datetime import datetime
+import django
+
+# Set up Django environment
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'enviro_traffic.settings')
+django.setup()
+
+from traffic_api.models import PollutionData
+
+# REPLACE WITH YOUR API KEY
+API_KEY = "e3c5ab77-e554-4ef8-b3ca-b22680334b48"
+
+def fetch_and_save_data():
+    try:
+        # Use the correct names for the query
+        url = f"https://api.airvisual.com/v2/city?city=Bengaluru&state=Karnataka&country=India&key={API_KEY}"
+        
+        response = requests.get(url)
+        response.raise_for_status()  # This will raise an error for bad responses
+        data = response.json()
+        
+        # Check if the API returned a successful status
+        if data.get('status') != 'success':
+            print(f"API returned an error: {data.get('data', 'Unknown error')}")
+            return
+            
+        # The data is much simpler now
+        city = data['data']['city']
+        state = data['data']['state']
+        country = data['data']['country']
+        
+        pollution = data['data']['current']['pollution']
+        timestamp = datetime.fromisoformat(pollution['ts'])
+        aqius = pollution['aqius']
+        main_pollutant = pollution['mainus']
+        
+        # We will save the main pollutant data to the database
+        location_name = f"{city}, {state}, {country}"
+
+        if not PollutionData.objects.filter(timestamp=timestamp, location=location_name, parameter=main_pollutant).exists():
+            PollutionData.objects.create(
+                timestamp=timestamp,
+                location=location_name,
+                city=city,
+                parameter=main_pollutant,
+                value=aqius,
+                unit='aqius'
+            )
+            print(f"Data fetched and saved at {datetime.now()}. Saved new record.")
+        else:
+            print(f"Skipping duplicate record at {datetime.now()}.")
+
+    except Exception as e:
+        print(f"Error fetching data: {e}")
+
+if __name__ == '__main__':
+    while True:
+        fetch_and_save_data()
+        time.sleep(300) # Fetch data every 5 minutes
+
+
+
+
+
+
+        KFow82ZR5CDXv0YiRjOfKajcjiCUr0Fk
