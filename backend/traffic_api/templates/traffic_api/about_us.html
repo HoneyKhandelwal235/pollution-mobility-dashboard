@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Urban Insights</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-image: url('{% static 'images/traffic-pollution-bg.png' %}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: rgba(0, 0, 100, 0.7);
+            background-blend-mode: multiply;
+            filter: brightness(0.8);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .custom-bg {
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .main-text {
+            color: #1a237e;
+        }
+        .nav-link-active {
+            color: #3b82f6; 
+            border-bottom: 2px solid #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="relative w-full max-w-6xl h-[700px] custom-bg rounded-[40px] shadow-2xl overflow-hidden flex flex-col">
+
+        <header class="p-8 flex items-center justify-between">
+            <div class="text-2xl font-bold main-text">URBAN INSIGHTS</div>
+            
+            <nav class="hidden md:flex items-center space-x-8 text-gray-700">
+                <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'HOME' %}nav-link-active{% endif %}">HOME</a>
+                <a href="{% url 'about-us' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'ABOUT US' %}nav-link-active{% endif %}">ABOUT US</a>
+                <a href="{% url 'contact' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'CONTACT' %}nav-link-active{% endif %}">CONTACT</a>
+                <a href="{% url 'faq' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'FAQ' %}nav-link-active{% endif %}">FAQ</a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                {% if user.is_authenticated %}
+                    <span class="text-gray-700 hidden md:block"><pre>Hello, {{ user.username }}!   </pre></span>
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-gray-200 text-gray-700 py-1.5 px-4 rounded-full font-semibold hover:bg-gray-300 transition-colors duration-300">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bg-blue-600 text-white py-1.5 px-4 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">Login</a>
+                    <a href="{% url 'register' %}" class="bg-blue-600 text-white py-1.5 px-4 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">Register</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="relative flex-1 p-8 overflow-y-auto">
+            <div class="w-full h-full bg-white bg-opacity-95 p-10 rounded-lg shadow-lg">
+                <h1 class="text-4xl font-extrabold main-text mb-6 border-b-2 pb-2">About the Smart Integrated Dashboard</h1>
+                
+                <p class="mt-4 text-gray-700">
+                    This project was developed by a team of Computer Science students to address the critical challenge of disconnected city data. Our dashboard merges <b>traffic congestion</b> and <b>air pollution</b> metrics into a single, comprehensive platform.
+                </p>
+                <h2 class="text-2xl font-bold main-text mt-6 mb-4">Our Mission</h2>
+                <p class="text-gray-700">
+                    Our mission is to translate complex urban data into <b>actionable liveability insights</b>. The system uses a powerful Python/Django backend to fuse real-time data with a custom time-based simulation, empowering citizens, government authorities, and urban planners to make smarter, healthier decisions for their city.
+                </p>
+                
+                <h2 class="text-2xl font-bold main-text mt-6 mb-4">Project Scope</h2>
+                <ul class="list-disc list-inside text-gray-700 ml-4">
+                    <li><b>Backend:</b> Python Django, PostgreSQL/PostGIS.</li>
+                    <li><b>Data Engine:</b> Time-based simulation for realistic traffic patterns.</li>
+                    <li><b>Visualization:</b> Role-based dashboards for customized metrics (Citizen, Authority, Planner).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,329 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-bg { background-color: #f0f2ff; }
+        .main-text { color: #1a237e; }
+        .sidebar-bg { background-color: #2c3e50; }
+        .sidebar-item-active { background-color: #34495e; color: white; border-left: 4px solid #3498db; }
+        /* Map height corrected to match Pollution page */
+        .map-container { height: 400px; } 
+        /* Styling for the ranking list buttons */
+        #location-list button {
+            transition: background-color 0.2s, color 0.2s;
+            background-color: #f3f4f6;
+            color: #4b5563;
+            width: 100%; /* Ensure buttons fill their container */
+            text-align: left;
+        }
+        #location-list button.bg-blue-600 {
+            color: white;
+        }
+    </style>
+</head>
+<body class="flex bg-gray-100 min-h-screen">
+    <aside class="w-64 sidebar-bg text-gray-400 p-6 flex flex-col items-center">
+        <div class="flex items-center space-x-2 text-white text-2xl font-bold mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM6 10a4 4 0 118 0 4 4 0 01-8 0z" /></svg>
+            <span>Dashboard</span>
+        </div>
+        <nav class="w-full space-y-4">
+    <a href="{% url 'dashboard' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/dashboard/' or request.path == '/home/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Dashboard</span>
+    </a>
+    
+    <a href="{% url 'traffic' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/traffic/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Traffic</span>
+    </a>
+    
+    <a href="{% url 'pollution' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/pollution/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Pollution</span>
+    </a>
+    
+    {% if user.is_authenticated and user.userprofile.role == 'Planner' %}
+    <a href="{% url 'land-use' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/land-use/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg><span>Land Use</span>
+    </a>
+    {% endif %}
+</nav>
+    </aside>
+
+    <main class="flex-1 dashboard-bg p-8 flex flex-col space-y-8 overflow-y-auto">
+        <header class="flex items-center justify-between">
+            <h1 class="text-3xl font-bold main-text">Traffic Management Center (TMC) Dashboard</h1>
+            <div class="flex items-center space-x-6"> 
+        
+        <nav class="hidden md:flex items-center space-x-4 text-gray-600">
+            <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">HOME</a>
+            <a href="{% url 'about-us' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">ABOUT US</a>
+            <a href="{% url 'contact' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">CONTACT</a>
+            <a href="{% url 'faq' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">FAQ</a>
+        </nav>
+        <div class="flex items-center space-x-4 border-l pl-4"> <div class="relative hidden lg:block"> <input type="text" placeholder="Search" class="pl-4 pr-10 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-700 hidden md:block">Hello, {{ user.username }}!</span>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Logout</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="bg-white rounded-xl shadow-md p-6 lg:col-span-2">
+                <h3 class="text-xl font-semibold mb-4">Real-time Congestion Map (based on Jam Factor)</h3>
+                <div id="traffic-map" class="map-container rounded-lg"></div>
+            </div>
+            
+            <div class="space-y-6 lg:col-span-1">
+                
+                <div id="worst-area-card" class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">Worst Performing Area</h3>
+                    <p id="worst-area" class="text-3xl font-bold text-white-600">Checking...</p>
+                    <p id="worst-jam" class="text-sm text-white-500">Jam Factor: N/A</p>
+                </div>
+                
+                
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">Congestion Ranking & Trend Selection</h3>
+                    <div id="location-list" class="flex flex-col gap-2 mt-3">
+                        </div>
+                </div>
+                
+            </div>
+        </div>
+
+
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Selected Location Jam Factor Trend (Last 24 Hours)</h3>
+                <canvas id="traffic-trend-chart"></canvas>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Current Speed Distribution by Location</h3>
+                <canvas id="speed-distribution-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">Average Network Speed</h3>
+                    <p id="avg-speed" class="text-4xl font-bold text-green-600">N/A</p>
+                    <p class="text-sm text-gray-500">All monitored zones.</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">Total Monitored Locations</h3>
+                    <p id="total-locations" class="text-4xl font-bold main-text">N/A</p>
+                </div>
+
+        </div>
+
+
+    </main>
+    
+    <script>
+        const TRAFFIC_API_URL = '{% url 'traffic-api-list' %}';
+        let trafficChartInstance = null;
+        let fullTrafficData = [];
+
+        const LOCATIONS = {
+            "Koramangala": [12.9352, 77.6245], "Marathahalli": [12.9564, 77.7018], 
+            "Whitefield": [12.9698, 77.7500], "Electronic City": [12.8484, 77.6740], 
+            "Indiranagar": [12.9788, 77.6406]
+        };
+
+        function getJamFactorColor(jam) {
+            if (jam >= 8) return '#e74c3c'; // Red (Critical)
+            if (jam >= 4) return '#f39c12'; // Yellow (Moderate)
+            return '#27ae60'; // Green (Smooth)
+        }
+
+        function renderTrafficTrendChart(locationName) {
+    if (trafficChartInstance) {
+        trafficChartInstance.destroy();
+    }
+
+    const locationHistory = fullTrafficData
+        .filter(item => item.location_name === locationName)
+        .slice(0, 288)
+        .reverse();
+    
+    const latestJam = locationHistory.slice(-1)[0]?.jam_factor || 0;
+
+    const ctx = document.getElementById('traffic-trend-chart').getContext('2d');
+    trafficChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: locationHistory.map(item => new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+            datasets: [{
+                label: `${locationName} Jam Factor Trend`,
+                data: locationHistory.map(item => item.jam_factor),
+                borderColor: getJamFactorColor(latestJam), 
+                fill: false, tension: 0.4
+            }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 10 } } }
+    });
+    
+    // Logic to remove active/add INACTIVE state for all buttons
+    document.querySelectorAll('#location-list button').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white'); // Remove active blue/white
+        // FIX 1: Use standard text-gray-700 for inactive text
+        btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-blue-200'); 
+    });
+    
+    // Logic to add ACTIVE state to the selected button
+    const activeBtn = document.getElementById(`btn-${locationName.replace(/\s/g, '-')}`);
+    if (activeBtn) {
+        // FIX 2: Ensure conflicting classes are removed before applying active state
+        activeBtn.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-blue-200');
+        // FIX 3: Apply active blue background and white text
+        activeBtn.classList.add('bg-blue-600', 'text-white');
+    }
+}
+
+function createLocationButtons(latestRecords) {
+    const listDiv = document.getElementById('location-list');
+    listDiv.innerHTML = '';
+
+    latestRecords.sort((a, b) => b.jam_factor - a.jam_factor);
+
+    latestRecords.forEach((item, index) => {
+        const btn = document.createElement('button');
+        const locationName = item.location_name;
+        btn.id = `btn-${locationName.replace(/\s/g, '-')}`;
+        
+        btn.textContent = `${locationName} (${item.jam_factor.toFixed(1)})`;
+        // Apply fixed button shape/size styles
+        btn.classList.add('py-1', 'px-3', 'rounded-full', 'text-sm', 'font-semibold', 'transition-colors');
+
+        // FIX: Apply initial INACTIVE state and hover state
+        btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-blue-200');
+        
+        btn.addEventListener('click', () => renderTrafficTrendChart(locationName));
+        
+        listDiv.appendChild(btn);
+    });
+    
+    // --- Initial Activation ---
+    if (latestRecords.length > 0) {
+        const initialLocation = latestRecords[0].location_name;
+        const initialJam = latestRecords[0].jam_factor;
+
+        // 1. Render the chart (THIS will set the button color via renderTrafficTrendChart)
+        renderTrafficTrendChart(initialLocation); 
+
+        // 2. Set initial KPI card color (Unchanged)
+        document.getElementById('worst-area-card').style.backgroundColor = getJamFactorColor(initialJam);
+        document.getElementById('worst-area-card').classList.add('text-white');
+    }
+}
+
+        async function fetchAndRenderTrafficData() {
+            // Note: The map-container class is defined in <style> block above as height: 500px;
+            const trafficMap = L.map('traffic-map').setView([12.9716, 77.5946], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(trafficMap);
+
+            try {
+                const response = await fetch(TRAFFIC_API_URL);
+                fullTrafficData = await response.json(); 
+                
+                fullTrafficData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                const latestRecords = fullTrafficData.slice(0, 5);
+                
+                let totalSpeed = 0;
+                let maxJamFactor = 0;
+                let worstArea = 'N/A';
+
+                // --- 1. MAP RENDERING AND KPI CALCULATION ---
+                latestRecords.forEach(item => {
+                    totalSpeed += item.current_speed;
+                    
+                    if (item.jam_factor > maxJamFactor) {
+                        maxJamFactor = item.jam_factor;
+                        worstArea = item.location_name;
+                    }
+
+                    const jamColor = getJamFactorColor(item.jam_factor);
+                    const coords = LOCATIONS[item.location_name];
+                    if (coords) {
+                        L.circleMarker(coords, {
+                            radius: 8, color: '#000', weight: 1, fillColor: jamColor, fillOpacity: 0.8
+                        }).addTo(trafficMap).bindPopup(`<b>${item.location_name}</b><br>Jam Factor: ${item.jam_factor.toFixed(1)}<br>Speed: ${item.current_speed.toFixed(1)} km/h`);
+                    }
+                });
+
+                const avgSpeed = latestRecords.length > 0 ? (totalSpeed / latestRecords.length).toFixed(1) : 'N/A';
+                
+                // --- 2. DISPLAY KPIS ---
+                document.getElementById('worst-area').textContent = worstArea;
+                document.getElementById('worst-jam').textContent = `Jam Factor: ${maxJamFactor.toFixed(1)}`;
+                document.getElementById('avg-speed').textContent = `${avgSpeed} km/h`;
+                document.getElementById('total-locations').textContent = `${Object.keys(LOCATIONS).length} Zones`;
+
+                // --- 3. CHART RENDERING ---
+                createLocationButtons(latestRecords); 
+                renderSpeedDistributionChart(latestRecords); 
+
+            } catch (error) {
+                console.error('Error fetching traffic data:', error);
+                document.getElementById('worst-area').textContent = 'Data Error';
+            }
+        }
+        
+        function renderSpeedDistributionChart(latestRecords) {
+            const chartElement = document.getElementById('speed-distribution-chart');
+            if (!chartElement) {
+                console.error("Chart canvas element not found: 'speed-distribution-chart'");
+                return; 
+            }
+            
+            const speeds = latestRecords.map(item => item.current_speed.toFixed(1));
+            const locations = latestRecords.map(item => item.location_name);
+            
+            new Chart(chartElement, {
+                type: 'bar',
+                data: {
+                    labels: locations,
+                    datasets: [{
+                        label: 'Current Avg Speed (km/h)',
+                        data: speeds,
+                        backgroundColor: speeds.map(s => s < 15 ? '#e74c3c' : (s < 30 ? '#f39c12' : '#27ae60'))
+                    }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true, suggestedMax: 60 } } }
+            });
+        }
+
+
+        document.addEventListener('DOMContentLoaded', fetchAndRenderTrafficData);
+    </script>
+</body>
+</html>

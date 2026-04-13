@@ -33,6 +33,10 @@
         .sub-text {
             color: #3f51b5;
         }
+        .nav-link-active {
+            color: #3b82f6; /* Tailwind blue-500 equivalent */
+            border-bottom: 2px solid #3b82f6;
+        }
     </style>
 </head>
 <body>
@@ -42,11 +46,36 @@
     <div class="text-2xl font-bold main-text">URBAN INSIGHTS</div>
     
     <nav class="hidden md:flex items-center space-x-8 text-gray-700">
-        <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">HOME</a>
-        <a href="{% url 'dashboard' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">ABOUT US</a>
-        <a href="{% url 'traffic' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">CONTACT</a>
-        <a href="{% url 'pollution' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">FAQ</a>
-    </nav>
+    
+    <a href="{% url 'home' %}" 
+        class="font-medium hover:text-blue-600 transition-colors duration-200 
+        {% if request.path == '/home/' or request.path == '/' %}nav-link-active{% endif %}">
+        HOME
+    </a>
+    
+    <a href="{% url 'about-us' %}" 
+        class="font-medium hover:text-blue-600 transition-colors duration-200 
+        {% if page_title == 'ABOUT US' %}nav-link-active{% endif %}">
+        ABOUT US
+    </a>
+    
+    <a href="{% url 'contact' %}" 
+        class="font-medium hover:text-blue-600 transition-colors duration-200 
+        {% if page_title == 'CONTACT' %}nav-link-active{% endif %}">
+        CONTACT
+    </a>
+    
+    <a href="{% url 'faq' %}" 
+        class="font-medium hover:text-blue-600 transition-colors duration-200 
+        {% if page_title == 'FAQ' %}nav-link-active{% endif %}">
+        FAQ
+    </a>
+    
+    <a href="{% url 'dashboard' %}" 
+        class="font-medium hover:text-blue-600 transition-colors duration-200">
+        DASHBOARD
+    </a>
+</nav>
     
     <div class="flex items-center space-x-4">
         <div class="header-auth-links flex items-center space-x-2">

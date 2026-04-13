@@ -1,0 +1,476 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Land Use Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-bg {
+            background-color: #f0f2ff;
+        }
+
+        .main-text {
+            color: #1a237e;
+        }
+
+        .sidebar-bg {
+            background-color: #2c3e50;
+        }
+
+        .sidebar-item-active {
+            background-color: #34495e;
+            color: white;
+            border-left: 4px solid #3498db;
+        }
+
+        .map-container-land {
+            height: 550px;
+        }
+    </style>
+</head>
+
+<body class="flex bg-gray-100 min-h-screen">
+    <aside class="w-64 sidebar-bg text-gray-400 p-6 flex flex-col items-center">
+        <div class="flex items-center space-x-2 text-white text-2xl font-bold mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM6 10a4 4 0 118 0 4 4 0 01-8 0z" />
+            </svg>
+            <span>Dashboard</span>
+        </div>
+
+        <nav class="w-full space-y-4">
+            <a href="{% url 'dashboard' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/dashboard/' or request.path == '/home/' %}sidebar-item-active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg><span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'traffic' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/traffic/' %}sidebar-item-active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 7h8m0 0v8m0-8l-8 8M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg><span>Traffic</span>
+            </a>
+
+            <a href="{% url 'pollution' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/pollution/' %}sidebar-item-active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg><span>Pollution</span>
+            </a>
+
+            {% if user.is_authenticated and user.userprofile.role == 'Planner' %}
+            <a href="{% url 'land-use' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/land-use/' %}sidebar-item-active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                </svg><span>Land Use</span>
+            </a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <main class="flex-1 dashboard-bg p-8 flex flex-col space-y-8 overflow-y-auto">
+        <header class="flex items-center justify-between">
+            <h1 class="text-3xl font-bold main-text">Urban Planning & Land Use Assessment</h1>
+
+            <div class="flex items-center space-x-6"> 
+        
+        <nav class="hidden md:flex items-center space-x-4 text-gray-600">
+            <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">HOME</a>
+            <a href="{% url 'about-us' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">ABOUT US</a>
+            <a href="{% url 'contact' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">CONTACT</a>
+            <a href="{% url 'faq' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">FAQ</a>
+        </nav>
+        <div class="flex items-center space-x-4 border-l pl-4"> <div class="relative hidden lg:block"> <input type="text" placeholder="Search" class="pl-4 pr-10 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-700 hidden md:block">Hello, {{ user.username }}!</span>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Logout</button>
+                </form>
+            </div>
+        </div>
+            {% endif %}
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <div class="bg-white rounded-xl shadow-md p-6 lg:col-span-2">
+                <h3 class="text-xl font-semibold mb-4">Recommended Land Use Zoning (Based on CHI Score)</h3>
+                <div id="land-use-map" class="map-container-land rounded-lg"></div>
+            </div>
+
+            <div class="space-y-6 lg:col-span-1">
+                <div class="bg-blue-600 text-white rounded-xl shadow-md p-4">
+                    <h3 class="text-lg font-semibold mb-1">Average CHI Score (Network Health)</h3>
+                    <p id="planner-avg-chi" class="text-3xl font-bold">N/A</p>
+                    <p class="text-xs">Overall liveability risk.</p>
+                </div>
+                <div id="planner-risk-area-card" class="bg-white rounded-xl shadow-md p-4">
+                    <h3 class="text-sm font-semibold mb-1">Highest Land Value Risk Area</h3>
+                    <p id="planner-land-risk" class="text-xl font-bold text-white-600">N/A</p>
+                    <p class="text-xs text-white-500">Target for infrastructure investment.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-4">
+                    <h3 class="text-sm font-semibold mb-1">Average Commute Efficiency</h3>
+                    <p id="planner-efficiency-avg" class="text-2xl font-bold text-green-600">N/A</p>
+                    <p class="text-xs text-gray-500">Network speed vs. Free Flow.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-4">
+                    <h3 class="text-sm font-semibold mb-1">Pollution Hotspot Count</h3>
+                    <p id="planner-hotspot-count" class="text-2xl font-bold main-text">N/A</p>
+                    <p class="text-xs text-gray-500">Cities above AQI 150.</p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">Liveability Ranking (Best to Worst)</h3>
+                    <div id="liveability-ranking-list" class="flex flex-col gap-1 mt-2">
+                    </div>
+                </div>
+
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-blue-800">Policy Recommendation for <span
+                            id="recommendation-location" class="font-extrabold text-blue-600">[Select Location]</span>
+                    </h3>
+                    <p class="text-sm text-gray-600 mb-4">Based on long-term CHI score and liveability standards.</p>
+
+                    <div id="recommended-zone-card" class="p-4 rounded-lg shadow-inner" style="min-height: 150px;">
+                        <h4 class="text-2xl font-bold" id="recommended-zone-type">Loading Zone Type...</h4>
+                        <p class="text-sm mt-1" id="recommended-zone-rationale">Loading Rationale...</p>
+                    </div>
+                </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Selected Zone CHI Score Trend (Last 24 Hours)</h3>
+                <div style="position: relative; height: 350px;">
+                    <canvas id="chi-trend-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Liveability vs. Land Price Correlation Plot</h3>
+                <div style="position: relative; height: 350px;">
+                    <canvas id="chi-price-correlation-chart"></canvas>
+                </div>
+            </div>
+
+        </div>
+        
+    </main>
+    
+    <script>
+    const TRAFFIC_API_URL = '{% url 'traffic-api-list' %}';
+    
+    // Hardcoded location data (Ensure this matches your Python data!)
+    const LOCATIONS = {
+        "Koramangala": [12.9352, 77.6245], "Marathahalli": [12.9564, 77.7018], 
+        "Whitefield": [12.9698, 77.7500], "Electronic City": [12.8484, 77.6740], 
+        "Indiranagar": [12.9788, 77.6406]
+    };
+
+    let fullTrafficData = [];
+    let chiTrendChartInstance = null;
+    
+    // --- HELPER FUNCTIONS ---
+    function getLandUseZoning(chi) {
+    if (chi < 30) return { zone: 'Parks, Hospitals, Primary Schools', color: '#27ae60', rationale: 'Lowest health risk and traffic; optimal for sensitive public services.' };
+    if (chi <= 50) return { zone: 'Residential, Commercial Office', color: '#27ae60', rationale: 'Moderate risk; suitable for standard housing and low-density business.' }; // Blue/Purple tone for Moderate
+    if (chi <= 70) return { zone: 'Malls, Warehouses, Light Industry', color: '#f39c12', rationale: 'Increased risk and heavy traffic expected; high-density commercial/light industrial use is advised.' }; // Orange/Yellow
+    return { zone: 'Heavy Industry, Manufacturing', color: '#e74c3c', rationale: 'Highest risk; avoid all residential and sensitive public services.' }; // Red
+    }
+    
+    
+
+    function renderChiTrendChart(locationName, fullTrafficData) {
+    const chartElement = document.getElementById('chi-trend-chart');
+    
+    // Safely destroy the old chart instance
+    let existingChart = Chart.getChart(chartElement);
+    if (existingChart) { existingChart.destroy(); }
+
+    // Filter historical traffic data for the selected location
+    const locationHistory = fullTrafficData
+        .filter(item => item.location_name === locationName)
+        .slice(0, 288) // Get up to 24 hours of data
+        .reverse();
+
+    if (locationHistory.length === 0) {
+        // Show a message or skip drawing if no data is found
+        return;
+    }
+
+    const latestChi = locationHistory.slice(-1)[0]?.simulated_chi_score || 0;
+    
+    // Find the correct color for the trend line
+    const color = getLandUseZoning(latestChi).color;
+
+    const ctx = chartElement.getContext('2d');
+    chiTrendChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: locationHistory.map(item => new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+            datasets: [{
+                label: `${locationName} CHI Trend`,
+                data: locationHistory.map(item => item.simulated_chi_score),
+                borderColor: color, 
+                fill: false, 
+                tension: 0.4,
+                pointRadius: 0 // Hide points for a cleaner look
+            }]
+        },
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } } // CHI scale is 0-100
+        }
+    });
+}
+
+
+
+    function renderLandUseMap(trafficData) {
+        // FIX 1: Initialize map safely. Use the correct container ID.
+        const landUseMap = L.map('land-use-map').setView([12.9716, 77.5946], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(landUseMap);
+
+        const latestRecords = trafficData.slice(0, 5); // Use the latest record for each location
+        let totalChi = 0;
+        let maxChi = 0;
+        let riskArea = 'N/A';
+        
+        // Simulating the Pollution Hotspot Count (3 out of 5 major cities)
+        let pollutionHotspots = 3; 
+
+        latestRecords.forEach(item => {
+            // Read the new simulated CHI score from the data
+            const chiScore = item.simulated_chi_score || 0; 
+            const zoning = getLandUseZoning(chiScore); 
+            const coords = LOCATIONS[item.location_name];
+
+            totalChi += chiScore;
+            if (chiScore > maxChi) {
+                maxChi = chiScore;
+                riskArea = item.location_name;
+            }
+            
+            if (coords) {
+                L.circleMarker(coords, {
+                    radius: 12, 
+                    color: '#333', 
+                    weight: 2, 
+                    fillColor: zoning.color, 
+                    fillOpacity: 0.9
+                }).addTo(landUseMap).bindPopup(
+                    `<b>${item.location_name}</b><br>` + 
+                    `CHI Score: ${chiScore.toFixed(1)}/100<br>` +
+                    `<b>Recommended Zoning: ${zoning.zone}</b>`
+                );
+            }
+        });
+
+        // Update KPIs
+        const avgChi = latestRecords.length > 0 ? (totalChi / latestRecords.length).toFixed(1) : 'N/A';
+        const avgSpeed = trafficData.reduce((sum, item) => sum + item.current_speed, 0) / trafficData.length;
+        const efficiency = (avgSpeed / 60) * 100;
+        
+        document.getElementById('planner-avg-chi').textContent = avgChi;
+        document.getElementById('planner-land-risk').textContent = `${riskArea} (${maxChi.toFixed(1)})`;
+        document.getElementById('planner-efficiency-avg').textContent = `${efficiency.toFixed(0)}%`;
+        document.getElementById('planner-hotspot-count').textContent = pollutionHotspots;
+        
+        document.getElementById('planner-risk-area-card').style.backgroundColor = getLandUseZoning(maxChi).color;
+        document.getElementById('planner-risk-area-card').classList.add('text-white');
+    }
+
+    function updatePolicyRecommendation(locationName, chiScore) {
+    const zoning = getLandUseZoning(chiScore);
+    
+    document.getElementById('recommendation-location').textContent = locationName;
+    document.getElementById('recommended-zone-type').textContent = zoning.zone;
+    document.getElementById('recommended-zone-rationale').textContent = zoning.rationale;
+
+    // Style the card to match the recommendation color
+    const card = document.getElementById('recommended-zone-card');
+    card.style.backgroundColor = zoning.color;
+    card.classList.remove('text-black');
+    card.classList.add('text-white');
+    
+
+    renderChiTrendChart(locationName, fullTrafficData);
+
+
+    // Update button active states (similar to Traffic page logic)
+    document.querySelectorAll('#liveability-ranking-list button').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-gray-200', 'text-gray-700');
+    });
+    const activeBtn = document.getElementById(`btn-rank-${locationName.replace(/\s/g, '-')}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+        activeBtn.classList.add('bg-blue-600', 'text-white');
+    }
+}
+
+function createRankingButtons(latestRecords) {
+    const listDiv = document.getElementById('liveability-ranking-list');
+    listDiv.innerHTML = ''; 
+
+    // Sort by CHI Score (Lowest CHI = Best Liveability = Highest Rank)
+    latestRecords.sort((a, b) => a.simulated_chi_score - b.simulated_chi_score);
+
+    latestRecords.forEach((item, index) => {
+        const btn = document.createElement('button');
+        const locationName = item.location_name;
+        const chiScore = item.simulated_chi_score.toFixed(1);
+        
+        btn.id = `btn-rank-${locationName.replace(/\s/g, '-')}`;
+        btn.textContent = `${index + 1}. ${locationName} (CHI: ${chiScore})`;
+        
+        // Use full-width, ranked list styling
+        btn.classList.add('py-2', 'px-3', 'rounded-lg', 'text-left', 'font-semibold', 'w-full', 'transition-colors');
+        
+        btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-blue-100');
+        
+        btn.addEventListener('click', () => updatePolicyRecommendation(locationName, item.simulated_chi_score));
+        
+        listDiv.appendChild(btn);
+    });
+    
+    // Auto-select the #1 ranked area on load
+    if (latestRecords.length > 0) {
+        const bestLocation = latestRecords[0];
+        updatePolicyRecommendation(bestLocation.location_name, bestLocation.simulated_chi_score);
+    }
+}
+
+
+
+    function renderPriceCorrelationChart(trafficData) {
+    const chartElement = document.getElementById('chi-price-correlation-chart');
+    let existingChart = Chart.getChart(chartElement);
+    if (existingChart) { existingChart.destroy(); }
+
+    // Use the latest records for all 5 traffic locations
+    const latestRecords = trafficData.slice(0, 5); 
+
+    const correlationData = latestRecords.map(item => {
+        const chi = item.simulated_chi_score || 0;
+        // Price Index = 100 - (CHI * 0.7) - Simulates inverse relationship
+        const priceIndex = Math.max(20, 100 - (chi * 0.7)); 
+        return {
+            x: chi, 
+            y: priceIndex.toFixed(0), 
+            location: item.location_name // Store location name for tooltip
+        };
+    });
+    
+    new Chart(chartElement, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Land Value Index vs. Hazard (CHI)',
+                data: correlationData,
+                backgroundColor: correlationData.map(d => getLandUseZoning(d.x).color),
+                pointRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'linear',
+                    position: 'bottom',
+                    title: { display: true, text: 'Combined Hazard Index (CHI)' },
+                    min: 0, max: 100
+                },
+                y: {
+                    title: { display: true, text: 'Simulated Land Price Index (1-100)' },
+                    min: 0, max: 100
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        // CRUCIAL: Custom label shows all points
+                        label: function(context) {
+                            return `Location: ${context.raw.location} | CHI: ${context.raw.x} | Price Index: ${context.raw.y}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+    // C:\... \land_use.html (REPLACE fetchAndRenderLandUseData)
+
+async function fetchAndRenderLandUseData() {
+    try {
+        const trafficResponse = await fetch(TRAFFIC_API_URL);
+        
+        // Read once and assign to global variable
+        fullTrafficData = await trafficResponse.json(); 
+        
+        // FIX: Sort the full history FIRST to ensure the latest records are at the top
+        fullTrafficData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        
+        // Get the latest 5 unique records (now that the list is sorted by date)
+        const latestRecords = fullTrafficData.slice(0, 5); 
+        
+        // --- RENDER VISUALIZATIONS ---
+        
+        // Delay the map rendering slightly to allow the DOM to fully load
+        setTimeout(() => {
+            // Pass the LATEST 5 records for the initial map points
+            renderLandUseMap(latestRecords); 
+        }, 100); 
+        
+        // Pass the LATEST 5 records for the scatter plot and ranking list
+        renderPriceCorrelationChart(latestRecords); 
+        createRankingButtons(latestRecords);
+        
+    } catch (error) {
+        console.error('Error fetching Land Use data:', error);
+        document.getElementById('planner-avg-chi').textContent = 'Error';
+    }
+}
+    
+    document.addEventListener('DOMContentLoaded', fetchAndRenderLandUseData);
+</script>
+</body>
+</html>

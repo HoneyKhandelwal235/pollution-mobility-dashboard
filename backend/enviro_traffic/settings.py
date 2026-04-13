@@ -1,7 +1,12 @@
 """
 Django settings for enviro_traffic project.
 """
+import os
+from dotenv import load_dotenv
+load_dotenv() # Load environment variables from .env file
 
+from pathlib import Path
+# ... rest of the file ...
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -88,3 +93,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/home/'
 LOGOUT_REDIRECT_URL = '/'
+
+# ... (near the bottom of the file)
+
+STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'traffic_api' / 'static',
+]
+
+# ADD THIS LINE: Tells Django where to collect all static files for deployment
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ...

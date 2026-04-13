@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - Urban Insights</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS from your original home.html */
+        body {
+            background-image: url('{% static 'images/traffic-pollution-bg.png' %}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: rgba(0, 0, 100, 0.7);
+            background-blend-mode: multiply;
+            filter: brightness(0.8);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .custom-bg {
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .main-text {
+            color: #1a237e;
+        }
+        .sub-text {
+            color: #3f51b5;
+        }
+        .nav-link-active {
+            color: #3b82f6; 
+            border-bottom: 2px solid #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="relative w-full max-w-6xl h-[700px] custom-bg rounded-[40px] shadow-2xl overflow-hidden flex flex-col">
+
+        <header class="p-8 flex items-center justify-between">
+            <div class="text-2xl font-bold main-text">URBAN INSIGHTS</div>
+            
+            <nav class="hidden md:flex items-center space-x-8 text-gray-700">
+                <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'HOME' %}nav-link-active{% endif %}">HOME</a>
+                <a href="{% url 'about-us' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'ABOUT US' %}nav-link-active{% endif %}">ABOUT US</a>
+                <a href="{% url 'contact' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'CONTACT' %}nav-link-active{% endif %}">CONTACT</a>
+                <a href="{% url 'faq' %}" class="font-medium hover:text-blue-600 transition-colors duration-200 {% if page_title == 'FAQ' %}nav-link-active{% endif %}">FAQ</a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                {% if user.is_authenticated %}
+                    <span class="text-gray-700 hidden md:block"><pre>Hello, {{ user.username }}!   </pre></span>
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-gray-200 text-gray-700 py-1.5 px-4 rounded-full font-semibold hover:bg-gray-300 transition-colors duration-300">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bg-blue-600 text-white py-1.5 px-4 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">Login</a>
+                    <a href="{% url 'register' %}" class="bg-blue-600 text-white py-1.5 px-4 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300">Register</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="relative flex-1 p-8 overflow-y-auto">
+            <div class="w-full bg-white bg-opacity-95 p-10 rounded-lg shadow-lg">
+                <h1 class="text-4xl font-extrabold main-text mb-8 border-b-2 pb-2">Frequently Asked Questions</h1>
+                
+                <div class="space-y-6">
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold text-xl sub-text">Q: How does the traffic data remain 'real-time' without a paid API?</h3>
+                        <p class="text-gray-700 mt-2">
+                            A: We use a **time-based simulation algorithm** that links congestion levels (Jam Factor) directly to the time of day (e.g., peak morning/evening hours) to provide a dynamic and realistic data flow.
+                        </p>
+                    </div>
+
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold text-xl sub-text">Q: What is the Combined Hazard Index (CHI)?</h3>
+                        <p class="text-gray-700 mt-2">
+                            A: The CHI is our unique integrated metric. It combines the local pollution (AQI) and congestion (Jam Factor) into a single score (0-100) to represent the **overall environmental and mobility liveability risk** of an area.
+                        </p>
+                    </div>
+
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold text-xl sub-text">Q: Why are there different dashboards for different users?</h3>
+                        <p class="text-gray-700 mt-2">
+                            A: The project uses **role-based access** (Citizen, Authority, Planner) to filter metrics and visualizations, ensuring every user receives the data most relevant to their decision-making needs.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-xl sub-text">Q: How would government authorities use this data?</h3>
+                        <p class="text-gray-700 mt-2">
+                            A: Authorities use the data for **resource allocation** (sending personnel to congestion hotspots) and **policy insight** (using CHI to justify infrastructure investment). The RESTful API allows them to integrate their own sensor data for full city-wide analysis.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

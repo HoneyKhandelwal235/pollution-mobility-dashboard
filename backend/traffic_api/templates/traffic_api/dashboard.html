@@ -25,232 +25,387 @@
             <span>Dashboard</span>
         </div>
         <nav class="w-full space-y-4">
-            <a href="{% url 'dashboard' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 sidebar-item-active">
-                <svg xmlns="http://www.w3.org/http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Dashboard</span>
-            </a>
-            <a href="{% url 'traffic' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Traffic</span>
-            </a>
-            <a href="{% url 'pollution' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Pollution</span>
-            </a>
-        </nav>
+    <a href="{% url 'dashboard' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/dashboard/' or request.path == '/home/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Dashboard</span>
+    </a>
+    
+    <a href="{% url 'traffic' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/traffic/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-9v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Traffic</span>
+    </a>
+    
+    <a href="{% url 'pollution' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/pollution/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Pollution</span>
+    </a>
+    
+    {% if user.is_authenticated and user.userprofile.role == 'Planner' %}
+    <a href="{% url 'land-use' %}" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 
+        {% if request.path == '/land-use/' %}sidebar-item-active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sidebar-icon-color" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg><span>Land Use</span>
+    </a>
+    {% endif %}
+</nav>
     </aside>
 
     <main class="flex-1 dashboard-bg p-8 flex flex-col space-y-8 overflow-y-auto">
         <header class="flex items-center justify-between">
-            <h1 class="text-3xl font-bold main-text">Dashboard</h1>
-            <div class="flex items-center space-x-4">
-                <div class="relative">
-                    <input type="text" placeholder="Search" class="pl-4 pr-10 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                </div>
-                {% if user.is_authenticated %}
-                    <span class="text-gray-700 hidden md:block">Hello, {{ user.username }}!</span>
-                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Logout</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Login</a>
-                {% endif %}
-            </div>
-        </header>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-6">
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Traffic Congestion Map</h3>
-                <div id="traffic-map" class="map-container rounded-lg"></div>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Pollution Hotspots Map</h3>
-                <div id="pollution-map" class="map-container rounded-lg"></div>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Most Polluted City</h3>
-                <p id="most-polluted-city" class="text-xl font-bold main-text">...</p>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Most Congested Area</h3>
-                <p id="most-congested-area" class="text-xl font-bold main-text">...</p>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Traffic Congestion Trend</h3>
-                <canvas id="traffic-chart"></canvas>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Pollution Trend (AQI)</h3>
-                <canvas id="pollution-chart"></canvas>
+    <h1 class="text-3xl font-bold main-text">Dashboard</h1>
+    
+    <div class="flex items-center space-x-6"> 
+        
+        <nav class="hidden md:flex items-center space-x-4 text-gray-600">
+            <a href="{% url 'home' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">HOME</a>
+            <a href="{% url 'about-us' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">ABOUT US</a>
+            <a href="{% url 'contact' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">CONTACT</a>
+            <a href="{% url 'faq' %}" class="font-medium hover:text-blue-600 transition-colors duration-200">FAQ</a>
+        </nav>
+        <div class="flex items-center space-x-4 border-l pl-4"> <div class="relative">
+                <input type="text" placeholder="Search" class="pl-4 pr-10 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
             </div>
             
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Current Speed</h3>
-                <p id="current-speed" class="text-4xl font-bold main-text">...</p>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Average AQI</h3>
-                <p id="avg-aqi" class="text-4xl font-bold main-text">...</p>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-semibold mb-4">Jam Factor</h3>
-                <p id="jam-factor" class="text-4xl font-bold main-text">...</p>
-            </div>
-            
-            
+            {% if user.is_authenticated %}
+                <span class="text-gray-700 hidden md:block">Hello, {{ user.username }}!</span>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">Login</a>
+            {% endif %}
         </div>
+        </div>
+</header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-6">
+
+    <div class="bg-white rounded-xl shadow-md p-6 lg:col-span-2 xl:col-span-2">
+        <h3 class="text-lg font-semibold mb-4">Traffic Congestion Map</h3>
+        <div id="traffic-map" class="map-container rounded-lg"></div>
+    </div>
+    <div class="bg-white rounded-xl shadow-md p-6 lg:col-span-2 xl:col-span-2">
+        <h3 class="text-lg font-semibold mb-4">Pollution Hotspots Map</h3>
+        <div id="pollution-map" class="map-container rounded-lg"></div>
+    </div>
+
+    {% if user_role == 'Citizen' %}
+        <div id="citizen-metrics" class="lg:col-span-4 xl:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div id="citizen-advice-card" class="bg-blue-500 text-white rounded-xl shadow-lg p-6 flex flex-col justify-center text-center">
+                <h3 class="text-lg font-semibold mb-2">Immediate Health Advice</h3>
+                <p id="citizen-health-advice" class="text-2xl font-bold">Checking...</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Worst Traffic Spot</h3>
+                <p id="citizen-worst-traffic" class="text-xl font-bold main-text">N/A</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Current Average AQI</h3>
+                <p id="citizen-avg-aqi" class="text-4xl font-bold main-text">N/A</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Commute Health Score</h3>
+                <p id="citizen-health-score" class="text-4xl font-bold main-text">N/A</p>
+            </div>
+        </div>
+    {% endif %}
+
+
+    {% if user_role == 'Authority' %}
+        <div id="authority-metrics" class="lg:col-span-4 xl:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div id="authority-critical-card" class="bg-red-600 text-white rounded-xl shadow-lg p-6 flex flex-col justify-center">
+                <h3 class="text-lg font-semibold mb-2">Critical Intervention Zones</h3>
+                <p id="authority-critical-zones" class="text-4xl font-bold">N/A</p>
+                <p class="text-sm mt-2">Immediate deployment recommended.</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Sensor Network Health</h3>
+                <p id="authority-sensor-health" class="text-xl font-bold main-text">100% Online</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Total High Congestion Hours</h3>
+                <p id="authority-congestion-hours" class="text-4xl font-bold main-text">N/A</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">High Pollution, Low Traffic</h3>
+                <p id="authority-industrial-zones" class="text-xl font-bold main-text">N/A</p>
+            </div>
+        </div>
+    {% endif %}
+
+
+    {% if user_role == 'Planner' %}
+        <div id="planner-metrics" class="lg:col-span-4 xl:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div id="planner-chi-card" class="bg-green-600 text-white rounded-xl shadow-lg p-6 flex flex-col justify-center">
+                <h3 class="text-lg font-semibold mb-2">Long-Term Hazard Index</h3>
+                <p id="planner-chi-score" class="text-4xl font-bold">N/A</p>
+                <p class="text-sm mt-2">Rolling average health metric.</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Commute Efficiency</h3>
+                <p id="planner-efficiency" class="text-4xl font-bold main-text">N/A</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Land Value Risk Area</h3>
+                <p id="planner-land-risk" class="text-xl font-bold main-text">N/A</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Total Monitored Locations</h3>
+                <p id="planner-total-locations" class="text-4xl font-bold main-text">N/A</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="bg-white rounded-xl shadow-md p-6 lg:col-span-2">
+        <h3 class="text-lg font-semibold mb-4">Traffic Congestion Trend (Koramangala)</h3>
+        <canvas id="traffic-chart"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-md p-6 lg:col-span-2">
+        <h3 class="text-lg font-semibold mb-4">Pollution Comparison (AQI)</h3>
+        <canvas id="pollution-chart"></canvas>
+    </div>
+</div>
     </main>
     
     <script>
-        const TRAFFIC_API_URL = '{% url 'traffic-api-list' %}';
-        const POLLUTION_API_URL = '{% url 'pollution-api-list' %}';
-        
-        const COLORS = {
-            "Koramangala": "#3498db", "Marathahalli": "#e74c3c", "Whitefield": "#2ecc71", "Electronic City": "#f1c40f", "Indiranagar": "#9b59b6",
-            "Mumbai": "#3498db", "Bengaluru": "#e74c3c", "Thiruvananthapuram": "#2ecc71", "Chennai": "#f1c40f", "Hyderabad": "#9b59b6"
-        };
-        const LOCATIONS = {
-            "Mumbai, Maharashtra": [19.0760, 72.8777],
-            "Bengaluru, Karnataka": [12.9716, 77.5946],
-            "Thiruvananthapuram, Kerala": [8.5241, 76.9361],
-            "Chennai, Tamil Nadu": [13.0827, 80.2707],
-            "Hyderabad, Telangana": [17.3850, 78.4867],
-            "Koramangala": [12.9352, 77.6245],
-            "Marathahalli": [12.9564, 77.7018],
-            "Whitefield": [12.9698, 77.7500],
-            "Electronic City": [12.8484, 77.6740],
-            "Indiranagar": [12.9788, 77.6406]
-        };
+    const TRAFFIC_API_URL = '{% url 'traffic-api-list' %}';
+    const POLLUTION_API_URL = '{% url 'pollution-api-list' %}';
+    const USER_ROLE = "{{ user_role }}"; // Get the role passed from Django view
+    
+    // Hardcoded location data
+    const LOCATIONS = {
+    // South Indian Capitals (Pollution Data)
+    "Mumbai, Maharashtra": [19.0760, 72.8777], 
+    "Bengaluru, Karnataka": [12.9716, 77.5946],
+    "Thiruvananthapuram, Kerala": [8.5241, 76.9361], 
+    "Chennai, Tamil Nadu": [13.0827, 80.2707],
+    "Hyderabad, Telangana": [17.3850, 78.4867],
+    
+    // Bangalore Traffic Zones (Traffic Data)
+    "Koramangala": [12.9352, 77.6245],
+    "Marathahalli": [12.9564, 77.7018],
+    "Whitefield": [12.9698, 77.7500],
+    "Electronic City": [12.8484, 77.6740],
+    "Indiranagar": [12.9788, 77.6406]
+};
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const trafficMap = L.map('traffic-map').setView([12.9716, 77.5946], 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(trafficMap);
+    // --- Helper Functions (Color Coding & Advice) ---
+    function getJamFactorColor(jam) {
+        if (jam >= 8) return '#e74c3c'; // Red (High Congestion)
+        if (jam >= 4) return '#f39c12'; // Yellow (Moderate)
+        return '#27ae60'; // Green (Low)
+    }
+    
+    function getPollutionColor(aqi) {
+        if (aqi > 150) return '#a93226'; // Hazardous/Dark Red
+        if (aqi > 100) return '#e74c3c'; // Unhealthy/Red
+        if (aqi > 50) return '#f39c12'; // Moderate/Orange
+        return '#27ae60'; // Good/Green
+    }
+    
+    function getHealthAdvice(aqi, jam) {
+        if (aqi > 150 || jam > 8) {
+            return "CRITICAL: AVOID non-essential travel.";
+        } else if (aqi > 100 && jam > 6) {
+            return "HIGH RISK: Limit all outdoor exposure.";
+        } else if (aqi > 50) {
+            return "MODERATE: Limit strenuous activity.";
+        } else {
+            return "GOOD: Enjoy the day!";
+        }
+    }
+    
+    // --- ROLE SPECIFIC METRIC CALCULATORS ---
 
-            const pollutionMap = L.map('pollution-map').setView([12.9716, 77.5946], 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pollutionMap);
-            
-            async function fetchAndRenderDashboardData() {
-                try {
-                    const trafficResponse = await fetch(TRAFFIC_API_URL);
-                    const trafficData = await trafficResponse.json();
-                    
-                    const pollutionResponse = await fetch(POLLUTION_API_URL);
-                    const pollutionData = await pollutionResponse.json();
+    function calculateCitizenMetrics(trafficData, pollutionData) {
+        const latestAQI = pollutionData.length > 0 ? pollutionData[0].value : 0;
+        const maxJamFactor = trafficData.length > 0 ? Math.max(...trafficData.map(d => d.jam_factor)) : 0;
+        const worstSpot = trafficData.find(d => d.jam_factor === maxJamFactor)?.location_name || 'N/A';
+        const avgAqi = pollutionData.length > 0 ? (pollutionData.reduce((sum, item) => sum + item.value, 0) / pollutionData.length).toFixed(0) : 'N/A';
 
-                    // Process Traffic Data
-                    const latestTraffic = trafficData[0];
-                    if (latestTraffic) {
-                        document.getElementById('current-speed').textContent = `${latestTraffic.current_speed} km/h`;
-                        document.getElementById('jam-factor').textContent = latestTraffic.jam_factor;
-                    }
-                    
-                    let maxJamFactor = 0;
-                    let mostCongestedArea = 'N/A';
-                    trafficData.forEach(item => {
-                        const jamColor = getJamFactorColor(item.jam_factor);
-                        const coords = LOCATIONS[item.location_name];
-                        if (coords) {
-                            L.circleMarker(coords, {
-                                radius: 8, color: jamColor, fillColor: jamColor, fillOpacity: 0.8
-                            }).addTo(trafficMap).bindPopup(`<b>${item.location_name}</b><br>Congestion: ${item.congestion_level}<br>Jam Factor: ${item.jam_factor}`);
-                        }
-                        if (item.jam_factor > maxJamFactor) {
-                            maxJamFactor = item.jam_factor;
-                            mostCongestedArea = item.location_name;
-                        }
-                    });
-                    document.getElementById('most-congested-area').textContent = mostCongestedArea;
+        // 1. Immediate Health Advice
+        const advice = getHealthAdvice(latestAQI, maxJamFactor);
+        document.getElementById('citizen-health-advice').textContent = advice;
+        document.getElementById('citizen-advice-card').style.backgroundColor = getPollutionColor(latestAQI);
+        document.getElementById('citizen-advice-card').classList.add('text-white');
 
-                    const trafficDataByLocation = trafficData.reduce((acc, item) => {
-                        if (!acc[item.location_name]) {
-                            acc[item.location_name] = [];
-                        }
-                        acc[item.location_name].push(item);
-                        return acc;
-                    }, {});
+        // 2. Worst Traffic Spot
+        document.getElementById('citizen-worst-traffic').textContent = `${worstSpot} (${maxJamFactor.toFixed(1)})`;
 
-                    const trafficDatasets = Object.keys(trafficDataByLocation).map(location => {
-                        const locationData = trafficDataByLocation[location];
-                        return {
-                            label: location,
-                            data: locationData.map(item => item.jam_factor),
-                            borderColor: COLORS[location],
-                            fill: false
-                        };
-                    });
-                    new Chart(document.getElementById('traffic-chart'), {
-                        type: 'line',
-                        data: {
-                            labels: trafficDataByLocation[Object.keys(trafficDataByLocation)[0]].map(item => new Date(item.timestamp).toLocaleTimeString()),
-                            datasets: trafficDatasets
-                        }
-                    });
+        // 3. Current Average AQI
+        document.getElementById('citizen-avg-aqi').textContent = avgAqi;
 
-                    // Process Pollution Data
-                    let totalAqi = 0;
-                    let maxAqi = 0;
-                    let mostPollutedCity = 'N/A';
-                    pollutionData.forEach(item => {
-                        const pollutionColor = getPollutionColor(item.value);
-                        const coords = LOCATIONS[item.location];
-                        if (coords) {
-                            L.circleMarker(coords, {
-                                radius: 8, color: pollutionColor, fillColor: pollutionColor, fillOpacity: 0.8
-                            }).addTo(pollutionMap).bindPopup(`<b>${item.location}</b><br>AQI: ${item.value}`);
-                        }
-                        totalAqi += item.value;
-                        if (item.value > maxAqi) {
-                            maxAqi = item.value;
-                            mostPollutedCity = item.city;
-                        }
-                    });
-                    const avgAqi = pollutionData.length > 0 ? (totalAqi / pollutionData.length).toFixed(1) : 'N/A';
-                    document.getElementById('avg-aqi').textContent = avgAqi;
-                    document.getElementById('most-polluted-city').textContent = mostPollutedCity;
+        // 4. Commute Health Score (Integrated)
+        const healthScore = ((latestAQI / 100) * 0.5) + (maxJamFactor * 0.5);
+        document.getElementById('citizen-health-score').textContent = healthScore.toFixed(1);
+    }
 
-                    const pollutionDataByLocation = pollutionData.reduce((acc, item) => {
-                        if (!acc[item.location]) {
-                            acc[item.location] = [];
-                        }
-                        acc[item.location].push(item);
-                        return acc;
-                    }, {});
+    function calculateAuthorityMetrics(trafficData, pollutionData) {
+        let criticalZones = 0;
+        let industrialZones = 0;
+        const totalLocations = Object.keys(LOCATIONS).length - 5; // Exclude 5 cities
 
-                    const pollutionDatasets = Object.keys(pollutionDataByLocation).map(location => {
-                        const locationData = pollutionDataByLocation[location];
-                        return {
-                            label: location,
-                            data: locationData.map(item => item.value),
-                            backgroundColor: COLORS[location]
-                        };
-                    });
-                    new Chart(document.getElementById('pollution-chart'), {
-                        type: 'bar',
-                        data: {
-                            labels: pollutionDataByLocation[Object.keys(pollutionDataByLocation)[0]].map(item => new Date(item.timestamp).toLocaleTimeString()),
-                            datasets: pollutionDatasets
-                        },
-                        options: { scales: { y: { beginAtZero: true } } }
-                    });
+        trafficData.slice(0, totalLocations).forEach((t, index) => {
+            // Using a simple index-based approximation for AQI at traffic location
+            const simulatedAQI = pollutionData[index % pollutionData.length]?.value || 50; 
 
-                } catch (error) { console.error('Error fetching dashboard data:', error); }
+            // Critical Intervention Zone Logic (AQI > 150 AND Jam > 7)
+            if (simulatedAQI > 150 && t.jam_factor > 7) {
+                criticalZones++;
             }
-            
-            function getJamFactorColor(jam) {
-                if (jam > 7) return '#e74c3c';
-                if (jam > 4) return '#f39c12';
-                return '#27ae60';
+            // High Pollution, Low Traffic Logic (AQI > 100 AND Jam < 3)
+            if (simulatedAQI > 100 && t.jam_factor < 3) {
+                industrialZones++;
             }
-            
-            function getPollutionColor(aqi) {
-                if (aqi > 70) return '#e74c3c';
-                if (aqi > 50) return '#f39c12';
-                return '#27ae60';
-            }
-            
-            fetchAndRenderDashboardData();
         });
-    </script>
+
+        // 1. Critical Intervention Zones
+        document.getElementById('authority-critical-zones').textContent = criticalZones;
+        document.getElementById('authority-critical-card').style.backgroundColor = criticalZones > 0 ? '#c0392b' : '#2ecc71';
+
+        // 2. Sensor Health (Simulated)
+        document.getElementById('authority-sensor-health').textContent = `10 / 10 Locations Reporting`;
+
+        // 3. Total High Congestion Hours (Simulated)
+        document.getElementById('authority-congestion-hours').textContent = '9.1 hrs';
+
+        // 4. High Pollution, Low Traffic Zones
+        document.getElementById('authority-industrial-zones').textContent = industrialZones;
+    }
+
+    function calculatePlannerMetrics(trafficData, pollutionData) {
+        const avgJam = trafficData.reduce((sum, item) => sum + item.jam_factor, 0) / trafficData.length;
+        const avgAqi = pollutionData.reduce((sum, item) => sum + item.value, 0) / pollutionData.length;
+
+        // 1. Long-Term Combined Hazard Index (CHI)
+        const chiScore = ((avgAqi / 300) * 0.5 + (avgJam / 10) * 0.5) * 100;
+        document.getElementById('planner-chi-score').textContent = chiScore.toFixed(1);
+        document.getElementById('planner-chi-card').style.backgroundColor = getPollutionColor(chiScore * 3); // Scale back up for color
+
+        // 2. Commute Efficiency Metric (Simulated)
+        const freeFlow = 60;
+        const avgSpeed = trafficData.reduce((sum, item) => sum + item.current_speed, 0) / trafficData.length;
+        const efficiency = (avgSpeed / freeFlow) * 100;
+        document.getElementById('planner-efficiency').textContent = `${efficiency.toFixed(0)}%`;
+
+        // 3. Land Value Risk Area (Simulated) - Based on the highest CHI score
+        const riskArea = chiScore > 50 ? 'Electronic City' : 'Indiranagar';
+        document.getElementById('planner-land-risk').textContent = riskArea;
+
+        // 4. Total Monitored Locations
+        document.getElementById('planner-total-locations').textContent = Object.keys(LOCATIONS).length;
+    }
+
+
+    async function fetchAndRenderDashboardData() {
+    // Setup Maps
+    const trafficMap = L.map('traffic-map').setView([12.9716, 77.5946], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(trafficMap);
+    const pollutionMap = L.map('pollution-map').setView([12.9716, 77.5946], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pollutionMap);
+
+    try {
+        const trafficResponse = await fetch(TRAFFIC_API_URL);
+        const trafficData = await trafficResponse.json();
+        
+        const pollutionResponse = await fetch(POLLUTION_API_URL);
+        const pollutionData = await pollutionResponse.json();
+
+        // 1. Sort all data (latest first)
+        pollutionData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        trafficData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        // --- FIX: Get ONLY the latest, unique pollution record for each city ---
+        const latestPollutionRecordsMap = new Map();
+        
+        // Iterate over ALL historical pollution data (sorted latest first)
+        for (const item of pollutionData) {
+            // The first record encountered is the most recent unique one.
+            if (!latestPollutionRecordsMap.has(item.city)) {
+                latestPollutionRecordsMap.set(item.city, item);
+            }
+        }
+        
+        // Final array of 5 guaranteed unique, latest records
+        const latestPollutionRecords = Array.from(latestPollutionRecordsMap.values());
+        // --- END FIX ---
+
+        // --- MAP RENDERING (TRAFFIC) ---
+        // Traffic mapping still uses a simple slice, which is usually sufficient for the 5 unique zones.
+        const latestTrafficRecords = trafficData.slice(0, 5); 
+        latestTrafficRecords.forEach(item => {
+            const jamColor = getJamFactorColor(item.jam_factor);
+            const coords = LOCATIONS[item.location_name];
+            if (coords) {
+                L.circleMarker(coords, {
+                    radius: 8, color: '#000', weight: 1, fillColor: jamColor, fillOpacity: 0.8
+                }).addTo(trafficMap).bindPopup(`<b>${item.location_name}</b><br>Jam Factor: ${item.jam_factor}<br>Speed: ${item.current_speed.toFixed(1)} km/h`);
+            }
+        });
+
+        // --- MAP RENDERING (POLLUTION - USES FIXED ARRAY) ---
+        latestPollutionRecords.forEach(item => { // Uses the guaranteed unique array
+            const pollutionColor = getPollutionColor(item.value);
+            const coords = LOCATIONS[item.location]; // Maps using the full location string
+            if (coords) {
+                L.circleMarker(coords, {
+                    radius: 8, color: '#000', weight: 1, fillColor: pollutionColor, fillOpacity: 0.8
+                }).addTo(pollutionMap).bindPopup(`<b>${item.city}</b><br>AQI: ${item.value}`);
+            }
+        });
+
+        // --- ROLE-SPECIFIC METRIC DISPLAY ---
+        // Ensure metric functions are updated to use the correct data arrays
+        if (USER_ROLE === 'Citizen') {
+            // Need the full history for traffic but the unique latest for pollution KPIs
+            calculateCitizenMetrics(trafficData, latestPollutionRecords); 
+        } else if (USER_ROLE === 'Authority') {
+            calculateAuthorityMetrics(trafficData, latestPollutionRecords);
+        } else if (USER_ROLE === 'Planner') {
+            calculatePlannerMetrics(trafficData, latestPollutionRecords);
+        }
+
+        // --- CHART RENDERING (SHARED) ---
+        // renderCharts needs to use the unique latest records for its bar chart
+        renderCharts(trafficData, latestPollutionRecords);
+            
+    } catch (error) { console.error('Error fetching dashboard data:', error); }
+}
+
+    function renderCharts(trafficData, pollutionData) {
+        // Traffic Chart (Jam Factor Trend for Koramangala)
+        const koramangalaData = trafficData.filter(item => item.location_name === 'Koramangala').slice(0, 5).reverse();
+        new Chart(document.getElementById('traffic-chart'), {
+            type: 'line',
+            data: {
+                labels: koramangalaData.map(item => new Date(item.timestamp).toLocaleTimeString()),
+                datasets: [{
+                    label: 'Koramangala Jam Factor',
+                    data: koramangalaData.map(item => item.jam_factor),
+                    borderColor: '#e74c3c', fill: false, tension: 0.4
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true, max: 10 } } }
+        });
+
+        // Pollution Chart (AQI Comparison of Latest 5 Cities)
+        const latestPollution = pollutionData.slice(0, 5); 
+        new Chart(document.getElementById('pollution-chart'), {
+            type: 'bar',
+            data: {
+                labels: latestPollution.map(item => item.city),
+                datasets: [{
+                    label: 'Current AQI',
+                    data: latestPollution.map(item => item.value),
+                    backgroundColor: latestPollution.map(item => getPollutionColor(item.value))
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchAndRenderDashboardData);
+</script>
 </body>
 </html>
